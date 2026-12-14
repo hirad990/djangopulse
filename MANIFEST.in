@@ -1,0 +1,6 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+recursive-include src/djangopulse/templates *.html
+recursive-include tests *.py
+recursive-include .github/workflows *.yml
