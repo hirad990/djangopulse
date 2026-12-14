@@ -53,6 +53,7 @@ djangopulse = ["templates/djangopulse/*.html"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "-ra --strict-markers"
 
