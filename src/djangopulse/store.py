@@ -107,6 +107,9 @@ class PulseStore:
             )
         endpoints.sort(key=lambda item: item["avg_duration_ms"], reverse=True)
 
+        limit = max(0, int(recent_limit))
+        recent_events = events[-limit:] if limit else []
+
         return {
             "summary": {
                 "requests": len(events),
@@ -120,7 +123,7 @@ class PulseStore:
                 "window_size": self._max_events,
             },
             "endpoints": endpoints[:20],
-            "recent": [asdict(event) for event in reversed(events[-recent_limit:])],
+            "recent": [asdict(event) for event in reversed(recent_events)],
         }
 
 
