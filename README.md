@@ -19,7 +19,7 @@ DjangoPulse gives you a live, local view of request latency, slow requests, serv
 ## Install
 
 ~~~bash
-pip install djangopulse
+pip install glide-django-pulse
 ~~~
 
 ## Setup
@@ -116,7 +116,7 @@ Releases are published through PyPI Trusted Publishing (OIDC). No long-lived PyP
 
 1. In GitHub, open **Settings → Environments** and create an environment named `pypi`. Add required reviewers / deployment protection if available.
 2. On PyPI, open [Add a new publisher](https://pypi.org/manage/account/publishing/). Register a GitHub Actions publisher with:
-   - PyPI project name: `djangopulse`
+   - PyPI project name: `glide-django-pulse`
    - Owner: `hirad990`
    - Repository: `djangopulse`
    - Workflow: `release.yml`
