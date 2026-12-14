@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 from django.test import RequestFactory, override_settings
@@ -47,7 +48,7 @@ def test_metrics_endpoint_returns_json_snapshot():
     with override_settings(DEBUG=True):
         response = views.metrics(RequestFactory().get("/__pulse__/api/metrics/"))
     assert response.status_code == 200
-    assert response.json()["summary"]["requests"] == 1
+    assert json.loads(response.content)["summary"]["requests"] == 1
 
 
 def test_metrics_endpoint_is_forbidden_for_anonymous_users_in_production():
