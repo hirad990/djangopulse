@@ -39,6 +39,7 @@ def test_middleware_records_server_errors_when_view_raises():
     assert event.exception is True
 
 
+@pytest.mark.django_db
 def test_query_wrapper_counts_database_executions():
     request = RequestFactory().get("/db/")
 
@@ -65,6 +66,7 @@ def test_zero_sample_rate_disables_collection():
     assert store.events() == []
 
 
+@pytest.mark.django_db
 def test_disabled_query_tracking_does_not_wrap_database():
     with override_settings(DJANGOPULSE={"TRACK_QUERIES": False}):
         def response(_request):
