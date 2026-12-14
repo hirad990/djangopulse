@@ -4,80 +4,166 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>DjangoPulse · Live performance</title>
+  <title>DjangoPulse · Developer cockpit</title>
   <style>
-    :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#1d2b42;--muted:#91a1b9;--text:#edf4ff;--cyan:#44d7e8;--blue:#668bff;--red:#ff6b7c;--green:#54d6a0}
+    :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#1d2b42;--muted:#91a1b9;--text:#edf4ff;--cyan:#44d7e8;--blue:#668bff;--red:#ff6b7c;--green:#54d6a0;--amber:#f7c66a}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#142543 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-    .shell{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:38px 0 56px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px}
+    .shell{width:min(1320px,calc(100% - 36px));margin:0 auto;padding:34px 0 56px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:14px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#183d58,#172847);border:1px solid #2c5d77;color:var(--cyan);font-size:23px}
-    h1{margin:0;font-size:23px;letter-spacing:-.7px}.sub{margin:2px 0 0;color:var(--muted);font-size:12px}.live{display:flex;align-items:center;gap:8px;border:1px solid #244c47;background:#0d2525;color:#8ef0c8;border-radius:999px;padding:7px 12px;font-size:12px}
-    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-    .card,.panel{background:linear-gradient(145deg,#111d30,#0d1625);border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 35px #00000018}.card{padding:18px 19px;min-height:125px}
-    .label{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px}.value{font-size:31px;letter-spacing:-1.3px;font-weight:680;margin-top:10px}.hint{margin-top:3px;color:#7f91ac;font-size:11px}
-    .accent{color:var(--cyan)}.danger{color:var(--red)}.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:16px}.panel{padding:20px;min-width:0}
-    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}h2{margin:0;font-size:14px}.muted{color:var(--muted);font-size:11px}
-    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#8193ae;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;padding:0 10px 11px}
-    td{padding:11px 10px;border-top:1px solid #1a2940;font-size:12px}td.route{max-width:260px;overflow:hidden;text-overflow:ellipsis;color:#dce9ff}
-    .pill{display:inline-block;padding:3px 7px;border-radius:6px;background:#17263d;color:#b5c8e8;font-size:10px}.pill.bad{color:#ff9eaa;background:#351c2b}.pill.good{color:#8ce5c0;background:#143128}
-    .bar-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 48px;align-items:center;gap:12px;margin:15px 0;font-size:11px}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5d4eb}
-    .bar{height:6px;background:#1b2b42;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
-    .bar-value{text-align:right;color:#91a5c1;font-variant-numeric:tabular-nums}.empty{color:#7f91ac;text-align:center;padding:26px 8px;font-size:12px}
-    footer{display:flex;justify-content:space-between;gap:12px;margin-top:18px;color:#71839e;font-size:10px}
-    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
-    @media(max-width:520px){.shell{width:calc(100% - 24px);padding-top:24px}header{align-items:flex-start}h1{font-size:19px}.live{font-size:0;padding:9px}.card{padding:14px;min-height:112px}.value{font-size:26px}.panel{padding:15px}footer{flex-direction:column}}
+    h1{margin:0;font-size:23px;letter-spacing:-.7px}.sub{margin:2px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .live{display:flex;align-items:center;gap:8px;border:1px solid #244c47;background:#0d2525;color:#8ef0c8;border-radius:999px;padding:7px 12px;font-size:12px}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+    button,.button{border:1px solid #30445f;background:#15243a;color:#dce9ff;padding:8px 11px;border-radius:9px;font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
+    button:hover,.button:hover{border-color:var(--cyan)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card,.panel{background:linear-gradient(145deg,#111d30,#0d1625);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 35px #00000018}
+    .card{padding:16px 18px;min-height:118px}.label{color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:8px}.value{font-size:29px;letter-spacing:-1.3px;font-weight:680;margin-top:8px}.hint{margin-top:3px;color:#7f91ac;font-size:10px}
+    .accent{color:var(--cyan)}.danger{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}
+    .layout{display:grid;grid-template-columns:1.35fr 1fr;gap:13px;margin-top:14px}.panel{padding:18px;min-width:0}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}h2{margin:0;font-size:13px}.muted{color:var(--muted);font-size:10px}
+    .table-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    input,select{min-width:0;border:1px solid #253650;background:#0b1524;color:var(--text);padding:8px 10px;border-radius:8px;font:inherit;font-size:11px}
+    input{flex:1;min-width:140px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#8193ae;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;padding:0 9px 10px}
+    td{padding:10px 9px;border-top:1px solid #1a2940;font-size:11px}td.route{max-width:260px;overflow:hidden;text-overflow:ellipsis;color:#dce9ff}
+    .pill{display:inline-block;padding:3px 7px;border-radius:6px;background:#17263d;color:#b5c8e8;font-size:9px}.pill.bad{color:#ff9eaa;background:#351c2b}.pill.good{color:#8ce5c0;background:#143128}.pill.warn{color:#f4d18c;background:#342b19}
+    .empty{color:#7f91ac;text-align:center;padding:25px 8px;font-size:11px}.bars{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 48px;align-items:center;gap:10px;font-size:10px}
+    .bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5d4eb}.bar{height:6px;background:#1b2b42;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+    .bar-value{text-align:right;color:#91a5c1;font-variant-numeric:tabular-nums}.trend{display:flex;align-items:end;gap:7px;height:112px;padding:10px 2px 0}.trend-item{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;height:100%;min-width:0}
+    .trend-bar{width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--cyan),#4569b8);position:relative}
+    .trend-label{font-size:8px;color:#7f91ac;white-space:nowrap}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1a2940;font-size:10px}.kv:last-child{border:0}.kv span:first-child{color:#90a2bc}.kv span:last-child{color:#e1ecff;font-variant-numeric:tabular-nums}
+    .health{display:flex;gap:8px;align-items:center}.health-list{display:grid;gap:7px}.health-item{display:flex;align-items:flex-start;gap:8px;color:#b9c9df;font-size:10px}.health-item b{font-size:9px;min-width:46px}
+    footer{display:flex;justify-content:space-between;gap:12px;margin-top:17px;color:#71839e;font-size:10px}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+    @media(max-width:540px){.shell{width:calc(100% - 22px);padding-top:22px}header{align-items:flex-start}.actions{justify-content:flex-end}.logo{width:40px;height:40px}h1{font-size:19px}.sub{max-width:200px}.live{font-size:0;padding:9px}.card{padding:13px;min-height:106px}.value{font-size:25px}.panel{padding:14px}footer{flex-direction:column}.split{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <main class="shell">
     <header>
-      <div class="brand"><div class="logo">ϟ</div><div><h1>DjangoPulse</h1><p class="sub">A live heartbeat for your Django application</p></div></div>
-      <div class="live"><span class="dot"></span> LIVE · AUTO REFRESH</div>
+      <div class="brand"><div class="logo">ϟ</div><div><h1>DjangoPulse</h1><p class="sub">A live developer cockpit for your Django application · {{ feature_count }} built-in capabilities</p></div></div>
+      <div class="actions"><span class="live"><span class="dot"></span> LIVE · AUTO REFRESH</span><button id="refresh" type="button">Refresh now</button><a class="button" href="api/export.csv">Export CSV</a></div>
     </header>
+
     <section class="grid" aria-label="Performance overview">
-      <article class="card"><div class="label">Requests captured <span>↗</span></div><div class="value" id="requests">—</div><div class="hint">Recent in-memory window</div></article>
-      <article class="card"><div class="label">P95 latency <span>◷</span></div><div class="value accent" id="p95">—</div><div class="hint">95% of requests are faster</div></article>
-      <article class="card"><div class="label">Server errors <span>!</span></div><div class="value danger" id="errors">—</div><div class="hint">HTTP 5xx or raised exceptions</div></article>
+      <article class="card"><div class="label">Requests captured <span>↗</span></div><div class="value" id="requests">—</div><div class="hint" id="window-size">Recent in-memory window</div></article>
+      <article class="card"><div class="label">P95 latency <span>◷</span></div><div class="value accent" id="p95">—</div><div class="hint" id="p99-hint">P99: —</div></article>
+      <article class="card"><div class="label">Server errors <span>!</span></div><div class="value danger" id="errors">—</div><div class="hint" id="error-rate">Error rate: —</div></article>
       <article class="card"><div class="label">Database queries <span>⌘</span></div><div class="value" id="queries">—</div><div class="hint" id="query-time">Total database time: —</div></article>
+      <article class="card"><div class="label">Apdex score <span>◉</span></div><div class="value green" id="apdex">—</div><div class="hint" id="apdex-hint">User satisfaction index</div></article>
+      <article class="card"><div class="label">Slow requests <span>⌁</span></div><div class="value amber" id="slow">—</div><div class="hint" id="slow-rate">Slow request rate: —</div></article>
+      <article class="card"><div class="label">Avg response size <span>▤</span></div><div class="value" id="response-size">—</div><div class="hint">Bytes per captured response</div></article>
+      <article class="card"><div class="label">Requests / minute <span>⏱</span></div><div class="value" id="rpm">—</div><div class="hint" id="route-count">Distinct routes: —</div></article>
     </section>
+
     <section class="layout">
       <article class="panel">
         <div class="panel-head"><h2>Recent requests</h2><span class="muted" id="updated">Waiting for metrics…</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Route</th><th>Status</th><th>Duration</th><th>Queries</th></tr></thead><tbody id="recent"></tbody></table></div>
+        <div class="table-tools">
+          <input id="search" type="search" placeholder="Search route or request ID…" aria-label="Search requests">
+          <select id="status-filter" aria-label="Filter requests"><option value="all">All requests</option><option value="errors">Errors only</option><option value="slow">Slow only</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Route</th><th>Status</th><th>Duration</th><th>Queries</th><th>Trace</th></tr></thead><tbody id="recent"></tbody></table></div>
         <div class="empty" id="recent-empty">No requests yet. Visit a page in your Django app to start the pulse.</div>
       </article>
-      <article class="panel"><div class="panel-head"><h2>Slowest endpoints</h2><span class="muted">Average latency</span></div><div id="endpoints"><div class="empty">Waiting for endpoint data…</div></div></article>
+      <article class="panel"><div class="panel-head"><h2>Slowest endpoints</h2><span class="muted">Average latency</span></div><div class="bars" id="endpoints"><div class="empty">Waiting for endpoint data…</div></div></article>
     </section>
-    <footer><span>Privacy-first · No request bodies or SQL values stored</span><span>Refreshes every 3 seconds · Per-process metrics</span></footer>
+
+    <section class="layout">
+      <article class="panel"><div class="panel-head"><h2>Traffic · Last 60 minutes</h2><span class="muted">5-minute buckets</span></div><div class="trend" id="trend"></div></article>
+      <article class="panel"><div class="panel-head"><h2>Request distribution</h2><span class="muted">Methods and status codes</span></div><div class="split"><div><div class="muted">METHODS</div><div id="methods"></div></div><div><div class="muted">STATUS</div><div id="statuses"></div></div></div></article>
+    </section>
+
+    <section class="layout">
+      <article class="panel"><div class="panel-head"><h2>Database intelligence</h2><span class="muted">No SQL text stored</span></div><div class="split"><div id="database-summary"></div><div><div class="muted">Most frequent query shapes</div><div id="fingerprints"></div></div></div></article>
+      <article class="panel"><div class="panel-head"><h2>Custom code timings</h2><span class="muted">timer() · @measure()</span></div><div id="custom-metrics"><div class="empty">Add timer spans to your code to see custom timings.</div></div></article>
+    </section>
+
+    <section class="layout">
+      <article class="panel"><div class="panel-head"><h2>Project health</h2><span class="muted" id="health-summary">Checking configuration…</span></div><div class="health-list" id="health-list"><div class="empty">Loading diagnostics…</div></div></article>
+      <article class="panel"><div class="panel-head"><h2>Slowest individual requests</h2><span class="muted">Recent sample</span></div><div id="slow-requests"><div class="empty">No requests captured yet.</div></div></article>
+    </section>
+
+    <footer><span>Privacy-first · No request bodies, SQL values, cookies, headers or client IPs retained</span><span>Refreshes every 3 seconds · Bounded per-process metrics</span></footer>
   </main>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
+  let latest = null;
   const formatMs = (value) => Number(value || 0).toFixed(1) + " ms";
-  const make = (tag, cls, value) => { const el = document.createElement(tag); if (cls) el.className = cls; el.textContent = value; return el; };
-  function render(data) {
-    const s = data.summary || {};
-    $("requests").textContent = s.requests == null ? 0 : s.requests;
-    $("p95").textContent = formatMs(s.p95_duration_ms);
-    $("errors").textContent = s.errors == null ? 0 : s.errors;
-    $("queries").textContent = s.queries == null ? 0 : s.queries;
-    $("query-time").textContent = "Total database time: " + formatMs(s.query_time_ms);
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
-    const recent = $("recent"); recent.replaceChildren();
-    const entries = data.recent || [];
+  const formatBytes = (value) => {
+    const n = Number(value || 0);
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(1) + " MB";
+  };
+  const make = (tag, cls, value) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  };
+  function renderRows() {
+    if (!latest) return;
+    const search = $("search").value.trim().toLowerCase();
+    const mode = $("status-filter").value;
+    const recent = $("recent");
+    recent.replaceChildren();
+    const entries = (latest.recent || []).filter((event) => {
+      const match = (event.route + " " + event.method + " " + event.request_id).toLowerCase().includes(search);
+      const error = event.status_code >= 500 || event.exception;
+      const slow = event.slow;
+      return match && (mode === "all" || (mode === "errors" && error) || (mode === "slow" && slow));
+    });
     $("recent-empty").hidden = entries.length > 0;
     for (const event of entries) {
       const tr = document.createElement("tr");
-      const route = make("td", "route", event.method + "  " + event.route); route.title = event.method + " " + event.route;
+      const route = make("td", "route", event.method + "  " + event.route);
+      route.title = event.method + " " + event.route;
       const status = make("td", "", String(event.status_code));
       status.append(" ", make("span", "pill " + (event.status_code >= 500 ? "bad" : "good"), event.status_code >= 500 ? "error" : "ok"));
-      tr.append(route, status, make("td", "", formatMs(event.duration_ms)), make("td", "", String(event.query_count)));
+      if (event.exception_type) status.title = event.exception_type;
+      tr.append(route, status, make("td", "", formatMs(event.duration_ms)),
+        make("td", "", String(event.query_count)), make("td", "muted", String(event.request_id).slice(0, 8)));
       recent.append(tr);
     }
+  }
+  function renderBars(target, values, formatter) {
+    const root = $(target); root.replaceChildren();
+    const rows = Object.entries(values || {}).sort((a,b) => b[1] - a[1]);
+    if (!rows.length) { root.append(make("div", "empty", "No data")); return; }
+    for (const [label, value] of rows.slice(0, 7)) root.append(make("div", "kv", ""));
+    root.replaceChildren();
+    for (const [label, value] of rows.slice(0, 7)) {
+      const row = make("div", "kv", "");
+      row.append(make("span", "", label), make("span", "", formatter ? formatter(value) : String(value)));
+      root.append(row);
+    }
+  }
+  function render(data) {
+    latest = data;
+    const s = data.summary || {};
+    $("requests").textContent = s.requests ?? 0;
+    $("p95").textContent = formatMs(s.p95_duration_ms);
+    $("p99-hint").textContent = "P99: " + formatMs(s.p99_duration_ms);
+    $("errors").textContent = s.errors ?? 0;
+    $("error-rate").textContent = "Error rate: " + (s.error_rate || 0) + "%";
+    $("queries").textContent = s.queries ?? 0;
+    $("query-time").textContent = "Total database time: " + formatMs(s.query_time_ms);
+    $("apdex").textContent = Number(s.apdex ?? 1).toFixed(3);
+    $("apdex-hint").textContent = "Threshold: " + formatMs(s.apdex_threshold_ms);
+    $("slow").textContent = s.slow_requests ?? 0;
+    $("slow-rate").textContent = "Slow request rate: " + (s.slow_rate || 0) + "%";
+    $("response-size").textContent = formatBytes(s.avg_response_bytes);
+    $("rpm").textContent = s.requests_last_60s ?? 0;
+    $("route-count").textContent = "Distinct routes: " + (s.route_count ?? 0);
+    $("window-size").textContent = "In-memory window: " + (s.window_size ?? 0);
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
+
+    renderRows();
     const endpoints = $("endpoints"); endpoints.replaceChildren();
     const rows = data.endpoints || [];
     if (!rows.length) endpoints.append(make("div", "empty", "Endpoint timings will appear after requests arrive."));
     const max = Math.max(1, ...rows.map((row) => Number(row.avg_duration_ms || 0)));
-    for (const row of rows.slice(0, 8)) {
+    for (const row of rows.slice(0, 10)) {
       const wrapper = make("div", "bar-row", "");
       wrapper.append(make("div", "bar-label", row.route));
       const bar = make("div", "bar", ""); const fill = document.createElement("i");
@@ -85,15 +171,84 @@
       bar.append(fill); wrapper.append(bar, make("div", "bar-value", formatMs(row.avg_duration_ms)));
       endpoints.append(wrapper);
     }
+
+    const trend = $("trend"); trend.replaceChildren();
+    const buckets = data.time_series || [];
+    const trafficMax = Math.max(1, ...buckets.map((item) => item.requests));
+    for (const item of buckets) {
+      const slot = make("div", "trend-item", "");
+      const bar = make("div", "trend-bar", "");
+      bar.style.height = Math.max(2, item.requests / trafficMax * 100) + "%";
+      bar.title = item.requests + " requests · " + item.errors + " errors · " + formatMs(item.avg_duration_ms);
+      slot.append(bar, make("div", "trend-label", item.label));
+      trend.append(slot);
+    }
+
+    renderBars("methods", data.requests_by_method);
+    renderBars("statuses", data.requests_by_status);
+    const db = data.database || {};
+    const dbRoot = $("database-summary"); dbRoot.replaceChildren();
+    for (const [label, value] of [
+      ["Queries", db.queries || 0], ["Execution time", formatMs(db.time_ms)],
+      ["Duplicate patterns", s.duplicate_queries || 0], ["Avg per request", s.avg_queries_per_request || 0]
+    ]) {
+      const row = make("div", "kv", ""); row.append(make("span", "", label), make("span", "", String(value))); dbRoot.append(row);
+    }
+    const fingerprints = $("fingerprints"); fingerprints.replaceChildren();
+    const shapes = db.top_fingerprints || [];
+    if (!shapes.length) fingerprints.append(make("div", "empty", "No query shapes recorded."));
+    for (const item of shapes.slice(0, 6)) {
+      const row = make("div", "kv", ""); row.append(make("span", "", item.fingerprint), make("span", "", "×" + item.count)); fingerprints.append(row);
+    }
+
+    const custom = $("custom-metrics"); custom.replaceChildren();
+    const customRows = data.custom_metrics || [];
+    if (!customRows.length) custom.append(make("div", "empty", "Add timer spans to your code to see custom timings."));
+    for (const item of customRows.slice(0, 8)) {
+      const row = make("div", "kv", "");
+      row.append(make("span", "", item.name), make("span", "", formatMs(item.avg_duration_ms) + " · " + item.count + " runs"));
+      custom.append(row);
+    }
+
+    const slow = $("slow-requests"); slow.replaceChildren();
+    const slowRows = data.slowest_requests || [];
+    if (!slowRows.length) slow.append(make("div", "empty", "No requests captured yet."));
+    for (const item of slowRows.slice(0, 8)) {
+      const row = make("div", "kv", "");
+      row.append(make("span", "", item.method + " " + item.route), make("span", "", formatMs(item.duration_ms)));
+      slow.append(row);
+    }
   }
   async function refresh() {
     try {
-      const response = await fetch("api/metrics/", {headers:{Accept:"application/json"}, credentials:"same-origin"});
+      const response = await fetch("api/metrics/", {headers:{Accept:"application/json"}, credentials:"same-origin", cache:"no-store"});
       if (!response.ok) throw new Error("HTTP " + response.status);
       render(await response.json());
-    } catch (error) { $("updated").textContent = "Metrics unavailable · " + error.message; }
+    } catch (error) {
+      $("updated").textContent = "Metrics unavailable · " + error.message;
+    }
   }
-  refresh(); setInterval(refresh, 3000);
+  async function health() {
+    try {
+      const response = await fetch("api/health/", {credentials:"same-origin", cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const report = await response.json();
+      $("health-summary").textContent = report.status.toUpperCase() + " · " + report.counts.error + " errors · " + report.counts.warning + " warnings";
+      const root = $("health-list"); root.replaceChildren();
+      for (const item of report.checks.slice(0, 8)) {
+        const row = make("div", "health-item", "");
+        const color = item.status === "error" ? "bad" : (item.status === "warning" ? "warn" : "good");
+        row.append(make("b", "pill " + color, item.status), make("span", "", item.message));
+        root.append(row);
+      }
+    } catch (error) {
+      $("health-summary").textContent = "Unavailable · " + error.message;
+    }
+  }
+  $("refresh").addEventListener("click", () => { refresh(); health(); });
+  $("search").addEventListener("input", renderRows);
+  $("status-filter").addEventListener("change", renderRows);
+  refresh(); health(); setInterval(refresh, 3000); setInterval(health, 30000);
 })();
 </script>
 </body>

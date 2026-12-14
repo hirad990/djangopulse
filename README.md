@@ -1,28 +1,18 @@
 # DjangoPulse ⚡
 
-**A tiny performance pulse for your Django app.**
+**A live developer cockpit for Django applications.**
 
-DjangoPulse gives you a live, local view of request latency, slow requests, server errors, and database query activity — without shipping your application data to a third party.
+DjangoPulse combines privacy-first request observability, database query insights, project diagnostics, URL inspection, custom code timers, and a live dashboard. Version 0.2.0 expands the original request monitor into a toolkit with **100+ built-in metrics, checks, and developer conveniences**.
 
-> Early preview: 0.1.0. Metrics are kept in a bounded, in-memory buffer in each application process.
-
-## Features
-
-- Request count, average latency, p50/p95 latency, status codes, and slow requests.
-- Database execution counts and total query time for synchronous Django connections.
-- Endpoint grouping by Django URL route.
-- Auto-refreshing dark dashboard.
-- Terminal setup check via python manage.py pulse.
-- Configurable sampling and bounded memory.
-- No request bodies, query-string values, cookies, headers, SQL text, or SQL parameters are stored.
+> Metrics stay in a bounded in-memory buffer in each application process. This is a developer/operations aid, not a replacement for production APM or centralized monitoring.
 
 ## Install
 
 ~~~bash
-pip install glide-django-pulse
+pip install --upgrade glide-django-pulse
 ~~~
 
-## Setup
+## Quick setup
 
 Add the app and middleware to settings.py:
 
@@ -33,8 +23,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    # ...
+    # Keep it early enough to measure most of the request stack.
     "djangopulse.middleware.PulseMiddleware",
+    # ...
 ]
 
 DJANGOPULSE = {
@@ -43,11 +34,13 @@ DJANGOPULSE = {
     "SAMPLE_RATE": 1.0,
     "MAX_EVENTS": 2000,
     "TRACK_QUERIES": True,
+    "APDEX_T_MS": 500,
     "EXCLUDED_PATH_PREFIXES": ["/static/", "/media/", "/health/"],
+    "ADD_RESPONSE_HEADER": True,
 }
 ~~~
 
-Add the dashboard URL to the root urls.py:
+Add the dashboard URLs to the root urls.py:
 
 ~~~python
 from django.urls import include, path
@@ -58,15 +51,106 @@ urlpatterns = [
 ]
 ~~~
 
-Run Django and open **/__pulse__/**.
+Run the app and open **/__pulse__/**.
 
-## Access control
+## What's included in 0.2.0
 
-The dashboard and JSON endpoint are available only when DEBUG=True, or when the current user is authenticated and has is_staff=True. Do not make the dashboard public. For production, put it behind your normal staff authentication and network controls.
+### Request and endpoint intelligence
+- Request totals, averages, minimum/maximum, median, P50, P75, P90, P95 and P99 latency.
+- Error and slow-request counts/rates, HTTP method and status distributions, response content types, AJAX/HTTPS counts, response sizes, and request correlation IDs.
+- Endpoint-level volume, average/min/max/P50/P95 latency, errors, slow requests, query totals, and database time.
+- Five-minute traffic/error/latency buckets for the last hour, plus 60-second / 5-minute / 15-minute / hourly request counts.
+- Apdex score with a configurable threshold.
+- Recent and slowest individual request lists.
+
+### Database intelligence
+- Query counts and execution time using Django's synchronous execute_wrapper.
+- Counts and timings by database alias.
+- Repeated query-shape detection and hashed query fingerprints. Raw SQL and parameter values are never stored.
+- Query count and query time grouped by endpoint.
+
+### Custom code timings
+
+Measure an arbitrary block:
+
+~~~python
+from djangopulse import timer
+
+def rebuild_catalog():
+    with timer("catalog.rebuild"):
+        # Your application work
+        ...
+~~~
+
+Measure synchronous or asynchronous functions:
+
+~~~python
+from djangopulse import measure
+
+@measure("billing.calculate_invoice")
+def calculate_invoice(order):
+    ...
+
+@measure("reports.generate_async")
+async def generate_report():
+    ...
+~~~
+
+Give a view a stable label or exclude it:
+
+~~~python
+from djangopulse import pulse_ignore, pulse_name
+
+@pulse_name("catalog.product_detail")
+def product_detail(request, product_id):
+    ...
+
+@pulse_ignore
+def internal_health_probe(request):
+    ...
+~~~
+
+Custom timings appear in the dashboard and metrics API. Function arguments and return values are not recorded.
+
+### Diagnostics and developer commands
+
+~~~bash
+# Basic setup and configuration report
+python manage.py pulse
+
+# Run configuration/security checks
+python manage.py pulse --doctor
+
+# Also run a SELECT 1 database probe and a temporary cache read/write probe
+python manage.py pulse --doctor --probe
+
+# Inspect URL patterns
+python manage.py pulse --routes
+
+# Machine-readable report
+python manage.py pulse --doctor --probe --routes --json
+~~~
+
+The database probe executes only a simple read query. The cache probe uses a random temporary key and deletes it afterward. No email is sent. A separate management-command process cannot inspect another server worker's in-memory request buffer.
+
+### Built-in endpoints
+
+Assuming you mount DjangoPulse at /__pulse__/:
+
+| Endpoint | Purpose |
+| --- | --- |
+| /__pulse__/ | Live dashboard |
+| /__pulse__/api/metrics/ | Aggregated request/database metrics |
+| /__pulse__/api/health/ | Configuration and security checks (no connectivity probes) |
+| /__pulse__/api/environment/ | Safe framework/project metadata |
+| /__pulse__/api/routes/ | URL pattern inventory |
+| /__pulse__/api/export.csv | Download recent request events as CSV |
+
+All dashboard and API endpoints are restricted to DEBUG mode or authenticated staff users. Do not expose them publicly. Put production access behind staff authentication and your normal network controls.
 
 ## Configuration
 
-All settings are optional in DJANGOPULSE.
+All settings are optional under DJANGOPULSE.
 
 | Setting | Default | Description |
 | --- | ---: | --- |
@@ -74,25 +158,24 @@ All settings are optional in DJANGOPULSE.
 | SLOW_REQUEST_MS | 500 | Threshold at which a request is marked slow. |
 | SAMPLE_RATE | 1.0 | Fraction of requests to collect, from 0.0 to 1.0. |
 | MAX_EVENTS | 2000 | Maximum recent events retained per process. |
-| TRACK_QUERIES | True | Count and time database executions. |
-| EXCLUDED_PATH_PREFIXES | ["/__pulse__/"] | Additional paths to skip. The default dashboard path is always excluded. |
+| TRACK_QUERIES | True | Count/time database executions and query shapes. |
+| APDEX_T_MS | 500 | Apdex satisfied threshold in milliseconds. |
+| EXCLUDED_PATH_PREFIXES | ["/__pulse__/"] | Additional paths to skip. The dashboard path is always excluded by default. |
 | ADD_RESPONSE_HEADER | True | Add an X-DjangoPulse-ID response header. |
 
-## Terminal check
+## Privacy model
 
-~~~bash
-python manage.py pulse
-~~~
+DjangoPulse intentionally does **not** persist request bodies, query-string values, cookies, raw headers, client IP addresses, user IDs, SQL text, SQL parameters, or exception messages. It stores a generated request ID, route label, method/status, timings, a few boolean request traits, response size/content type, exception class name, and hashed normalized query shapes.
 
-This checks whether DjangoPulse is installed and wired into INSTALLED_APPS and MIDDLEWARE. Metrics are process-local, so a separate management-command process cannot inspect the live server process; use the dashboard for live metrics.
+The environment endpoint reports framework configuration names and backend classes, not database passwords, API keys, secret values, or connection strings. Treat all diagnostics as operational metadata and keep them behind staff access.
 
-## Notes and limitations
+## Limitations
 
-- Metrics are stored in memory separately in each process. Restarting a worker clears its buffer. A future release may add pluggable shared storage.
-- Query timing wraps Django database connections during the request. Synchronous ORM/database activity is measured; queries dispatched through separate async worker connections may not be included.
-- Request duration measures time until the response object is returned, not streaming-response body delivery.
-- Keep MAX_EVENTS bounded and choose a sampling rate appropriate for your traffic.
-- This is an observability aid, not a tracing/APM replacement.
+- Events and custom timings are held in memory separately in each process. Restarting a worker clears its buffer; multi-worker deployments do not share data.
+- Database query instrumentation measures synchronous Django connection executions. Work dispatched to separate async worker connections may not be included.
+- Streaming response size is taken from Content-Length when present; streamed body bytes are not consumed or buffered.
+- Cache and database connectivity tests run only when explicitly requested with --probe.
+- This is not a distributed tracing system, profiler, or APM replacement.
 
 ## Development
 
@@ -102,35 +185,14 @@ python -m venv .venv
 python -m pip install -e ".[test,dev]"
 pytest
 ruff check .
+python -m build
+python -m twine check dist/*
 ~~~
+
+## Release
+
+Update the matching version in pyproject.toml and src/djangopulse/__init__.py, commit, then push a version tag such as v0.2.0. GitHub Actions runs the test matrix, builds both distribution formats, validates them, and publishes with PyPI Trusted Publishing (OIDC).
 
 ## License
 
 MIT. See LICENSE.
-
-## Publish with GitHub Actions
-
-Releases are published through PyPI Trusted Publishing (OIDC). No long-lived PyPI API token is stored in GitHub.
-
-### One-time setup
-
-1. In GitHub, open **Settings → Environments** and create an environment named `pypi`. Add required reviewers / deployment protection if available.
-2. On PyPI, open [Add a new publisher](https://pypi.org/manage/account/publishing/). Register a GitHub Actions publisher with:
-   - PyPI project name: `glide-django-pulse`
-   - Owner: `hirad990`
-   - Repository: `djangopulse`
-   - Workflow: `release.yml`
-   - Environment: `pypi`
-3. Confirm that the project name is available and the pending publisher is registered before creating the first release tag.
-
-### Release
-
-Update `version` in `pyproject.toml` and `src/djangopulse/__init__.py` to the same new version, commit the change, then push a matching tag:
-
-~~~bash
-git tag v0.1.0
-git push origin v0.1.0
-~~~
-
-The release workflow runs the test matrix, builds and validates both distribution formats, then publishes them to PyPI. It only runs for tags beginning with `v`. A version already uploaded to PyPI cannot be uploaded again; use a new version for every release.
-
