@@ -17,6 +17,7 @@ class PulseConfig:
     track_queries: bool = True
     excluded_path_prefixes: tuple[str, ...] = ("/__pulse__/",)
     add_response_header: bool = True
+    apdex_t_ms: float = 500.0
 
 
 def get_config() -> PulseConfig:
@@ -31,6 +32,7 @@ def get_config() -> PulseConfig:
         sample_rate = float(raw.get("SAMPLE_RATE", 1.0))
         slow_request_ms = float(raw.get("SLOW_REQUEST_MS", 500.0))
         max_events = int(raw.get("MAX_EVENTS", 2000))
+        apdex_t_ms = float(raw.get("APDEX_T_MS", 500.0))
     except (TypeError, ValueError) as exc:
         raise ImproperlyConfigured("Invalid numeric value in DJANGOPULSE settings.") from exc
 
@@ -40,6 +42,8 @@ def get_config() -> PulseConfig:
         raise ImproperlyConfigured("DJANGOPULSE['SLOW_REQUEST_MS'] cannot be negative.")
     if max_events < 1:
         raise ImproperlyConfigured("DJANGOPULSE['MAX_EVENTS'] must be at least 1.")
+    if not isfinite(apdex_t_ms) or apdex_t_ms <= 0:
+        raise ImproperlyConfigured("DJANGOPULSE['APDEX_T_MS'] must be greater than zero.")
 
     excluded = raw.get("EXCLUDED_PATH_PREFIXES", ())
     if isinstance(excluded, str) or not isinstance(excluded, (list, tuple)):
@@ -57,4 +61,5 @@ def get_config() -> PulseConfig:
         track_queries=bool(raw.get("TRACK_QUERIES", True)),
         excluded_path_prefixes=tuple(dict.fromkeys(("/__pulse__/", *excluded))),
         add_response_header=bool(raw.get("ADD_RESPONSE_HEADER", True)),
+        apdex_t_ms=apdex_t_ms,
     )
