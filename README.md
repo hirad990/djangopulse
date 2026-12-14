@@ -107,3 +107,30 @@ ruff check .
 ## License
 
 MIT. See LICENSE.
+
+## Publish with GitHub Actions
+
+Releases are published through PyPI Trusted Publishing (OIDC). No long-lived PyPI API token is stored in GitHub.
+
+### One-time setup
+
+1. In GitHub, open **Settings → Environments** and create an environment named `pypi`. Add required reviewers / deployment protection if available.
+2. On PyPI, open [Add a new publisher](https://pypi.org/manage/account/publishing/). Register a GitHub Actions publisher with:
+   - PyPI project name: `djangopulse`
+   - Owner: `hirad990`
+   - Repository: `djangopulse`
+   - Workflow: `release.yml`
+   - Environment: `pypi`
+3. Confirm that the project name is available and the pending publisher is registered before creating the first release tag.
+
+### Release
+
+Update `version` in `pyproject.toml` and `src/djangopulse/__init__.py` to the same new version, commit the change, then push a matching tag:
+
+~~~bash
+git tag v0.1.0
+git push origin v0.1.0
+~~~
+
+The release workflow runs the test matrix, builds and validates both distribution formats, then publishes them to PyPI. It only runs for tags beginning with `v`. A version already uploaded to PyPI cannot be uploaded again; use a new version for every release.
+
